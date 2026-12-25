@@ -163,3 +163,32 @@ pub fn main_cli(r: *cli.AppRunner) cli.AppRunner.Error!cli.ExecFn {
 
     return r.getAction(&app);
 }
+
+test "search parses -k keyword" {
+    const argv = [_:null][*:0]const u8{ "zig-commit-emoji", "search", "-k", "test" };
+    const envp = [_:null]?[*:0]const u8{};
+
+    var environ_map = std.process.Environ.Map.init(std.testing.allocator);
+    defer environ_map.deinit();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const init = std.process.Init{
+        .minimal = .{
+            .environ = .{ .block = .{ .slice = &envp } },
+            .args = .{ .vector = &argv },
+        },
+        .arena = &arena,
+        .gpa = std.testing.allocator,
+        .io = std.testing.io,
+        .environ_map = &environ_map,
+        .preopens = .empty,
+    };
+
+    var r = cli.AppRunner.init(&init);
+    defer r.deinit();
+
+    const action = try main_cli(&r);
+    _ = action;
+    try std.testing.expectEqualStrings("test", args_definition.keyword);
+}
