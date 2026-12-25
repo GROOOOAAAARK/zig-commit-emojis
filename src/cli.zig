@@ -103,7 +103,7 @@ fn search_command(r: *cli.AppRunner) !cli.Command {
     return cli.Command{
         .name = "search",
         .description = cli.Description{ .one_line = "Searches for a commit emoji based on a keyword." },
-        .options = &[_]cli.Option{
+        .options = try r.allocOptions(&.{
             cli.Option{
                 .long_name = "keyword",
                 .short_alias = 'k',
@@ -111,7 +111,7 @@ fn search_command(r: *cli.AppRunner) !cli.Command {
                 .help = "The keyword to search for in the list.",
                 .value_ref = r.mkRef(&args_definition.keyword),
             },
-        },
+        }),
         .target = cli.CommandTarget{ .action = cli.CommandAction{ .exec = run_search } },
     };
 }
@@ -120,7 +120,7 @@ fn commit_command(r: *cli.AppRunner) !cli.Command {
     return cli.Command{
         .name = "commit",
         .description = cli.Description{ .one_line = "Pick a gitmoji, write a message and commit." },
-        .options = &[_]cli.Option{
+        .options = try r.allocOptions(&.{
             cli.Option{
                 .long_name = "dry-run",
                 .short_alias = 'd',
@@ -136,7 +136,7 @@ fn commit_command(r: *cli.AppRunner) !cli.Command {
                 .value_ref = r.mkRef(&commit_args.tag),
                 .value_name = "TAG",
             },
-        },
+        }),
         .target = cli.CommandTarget{ .action = cli.CommandAction{ .exec = run_commit } },
     };
 }
@@ -147,11 +147,11 @@ pub fn main_cli(r: *cli.AppRunner) cli.AppRunner.Error!cli.ExecFn {
         .name = "main_command",
         .description = cli.Description{ .one_line = "⚡ zig-commit-emoji helps you use emojis in your commits" },
         .target = cli.CommandTarget{
-            .subcommands = &.{
+            .subcommands = try r.allocCommands(&.{
                 try list_command(),
                 try search_command(r),
                 try commit_command(r),
-            },
+            }),
         },
     };
 
